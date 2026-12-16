@@ -4,14 +4,34 @@ Epoch Galaxy II (Epoch, 1981 table-top VFD game, NEC uCOM-43 CPU) core for the C
 being ported from [EpochGalaxy2_MiSTer](https://github.com/MiSTer-devel/EpochGalaxy2_MiSTer). It is a **large core** (its own bitstream; power-cycle the C64U to
 return to the menu).
 
-**Status: scaffold / work in progress, experimental.** Only the build scaffolding exists so far (descriptor, build scripts, host copy, registration script,
-pristine upstream CPU files); the machine glue, layer 2 and app are not written yet and the core does not build yet.
+**Status: experimental, first release 0.3.3.0 (2026-12-16).** The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
+an Xbox controller). Built against TRX64U-MultiCore v0.3.3; the `.cor` runs only on host 0.3.3.
+
+## First release (0.3.3.0): settings to make
+- **Rotate: 270.** The default (None, 0 degrees) shows the playfield sideways. Set Rotate to 270 in the core's settings for the correct, upright
+  orientation (it takes effect at the next reset). 270 becomes the default in a later release.
+- **Scale: Fit.** With Rotate 270 the picture is 480 x 640, which fits a 1080-line screen only at 1x with Integer scaling (small);
+  Fit scales it to the full height.
+- System Mode NTSC is recommended (the game itself keeps its own speed in every mode).
+
+## Controls
+| Game | C64 joystick (port 2; Joystick port setting) | C64 keys | USB pad (default map, remappable) |
+|---|---|---|---|
+| Left / Right | left / right | A / D, cursor keys | d-pad |
+| Fire | fire | Space | A |
+| Skill (level select) | | F3 | Back |
+| Start | | F1 | Start |
+
+## Known issues
+- With the host's Analog output on, HDMI shows faint horizontal artifact lines (Analog off removes them).
+- No core logo yet (the pack step warns about `logo/icon.rgb565`).
+- Power-cycle the C64U to return to the menu (all large cores).
 
 ## ROM
 No ROM is in this repository or in the `.cor`. You supply the MiSTer EpochGalaxyII `boot.rom` (exactly 616,448 bytes) in `/cores/egal2/roms` on the stick.
 
 ## Display
-For the game picture on HDMI the host's Analog output must be OFF (F5 > 2 Video > Analog > Off); with analogue on, use the A/V port.
+HDMI and the A/V port both show the game. For the cleanest HDMI picture set the host's Analog output OFF (F5 > 2 Video > Analog > Off), see Known issues.
 
 ## Building
 This repository is an overlay, not a full checkout. You need a [TRX64U-MultiCore](https://github.com/Jondalar/TRX64U-MultiCore) checkout at tag
