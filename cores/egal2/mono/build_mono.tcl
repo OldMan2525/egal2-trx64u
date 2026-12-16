@@ -80,7 +80,7 @@ set fh [open $bdir/layer2_mono.v w]; puts -nonewline $fh $txt; close $fh
 # the machine: ucom43.v (upstream, clock-enable patch pending, see rtl/NOTICE), our glue (rtl/trx). Plain Verilog; read as SystemVerilog as Quartus does.
 set eg ../cores/egal2
 read_verilog -sv $eg/rtl/src/ucom43.v
-read_verilog [list $eg/rtl/trx/egal2_core.v $eg/rtl/trx/egal2_nco.v $eg/rtl/trx/egal2_regs.v $eg/rtl/trx/egal2_win.v $eg/rtl/trx/egal2_pixw.v $eg/rtl/trx/egal2_audio.v $bdir/layer2_mono.v]
+read_verilog [list $eg/rtl/trx/egal2_core.v $eg/rtl/trx/egal2_nco.v $eg/rtl/trx/egal2_regs.v $eg/rtl/trx/egal2_win.v $eg/rtl/trx/egal2_pixw.v $eg/rtl/trx/egal2_audio.v $eg/rtl/trx/egal2_input.v $bdir/layer2_mono.v]
 
 # T259 P6: the A/V port - the analogue picture is the host's scan-out of the frame buffer (mono/host/av_rgb.v in hdmi_out.v) with the foundation block
 read_verilog [list $hd/av_rgb.v $common/av_port.v]
