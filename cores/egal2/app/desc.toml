@@ -1,0 +1,38 @@
+# The Epoch Galaxy II's data description, MINIMAL on purpose (the layout of cores/vectrex/app/desc.toml). sdk.toml says desc_record = false: the descriptor stays in C++ (lib/egal2.cc, egal2_desc) and
+# this file is NOT packed into the .cor. It exists because tools/sdk_core_app.sh refuses a core app without a desc.toml. While a descriptor is compiled in, the compiled-in one is the core
+# (desc.h from_record / descrec_applies); keep this file in step with the identity and the first picture of egal2.cc. The rotated picture (alt_video), the settings, the tasks and the
+# boot.rom load are in the C++ only.
+toml_a = "gateware.toml"
+
+[core]
+id = "EGL2"
+name = "Epoch Galaxy II"
+title = "Epoch Galaxy II"
+short_title = "GALAXY II"
+folder = "egal2"
+store = "Epoch Galaxy II Settings"
+min_contract = 1
+reset_ms = 20
+service_op = "pad.poll"                # the USB pads: the generic pad service writes the pad registers
+service_period_ms = 16
+caps = ["pad"]
+
+# 640 x 480 shown 2 x 2 (1280 x 960), centred on 1920 x 1080; the buffers are the core's reset values of FB_BASE / FB_STRIDE
+[video]
+w = 640
+h = 480
+scale = 2
+x0 = 320
+y0 = 60
+fb_base = "eg_video.fb_base.reset"
+fb_stride = "eg_video.fb_stride.reset"
+nbuf = 4
+reg_latest = "eg_video.fb_latest"
+reg_seq = "eg_video.frame_seq"
+reg_fb_base = "eg_video.fb_base"
+reg_fb_stride = "eg_video.fb_stride"
+
+[freeze]
+reg_status = "eg_machine.status"
+mask = 0x02
+timeout_ms = 200

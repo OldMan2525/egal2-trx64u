@@ -1,0 +1,27 @@
+# The Epoch Galaxy II core of TRX64U-MultiCore as the core application sees it in ue2emu (the layout of cores/defender/app/ue2emu.toml). Registers from cores/egal2/app/gateware.toml
+# (cores/egal2/rtl/trx/egal2_regs.v). Read by step 12 of the matrix (tools/ue2emu_core.py profile).
+name = "egal2"
+id = "EGL2"                  # egal2_regs.v: "E" "G" "L" "2", byte 0 first
+board = "multicore"          # the ICAP loader answers 0x7A: the multicore profile, "Return to host menu"
+
+[regs]
+0x005 = 0x02                 # CAPS2 (egal2_regs.v): b1 BUILD
+0x0A0 = 0x00                 # CTRL (egal2_regs.v, reset 0x00); the app's init sets b0 HOLD
+0x0A1 = 0x00                 # CFG reset value
+0x0C4 = 0x00                 # FB_BASE 0x01D00000 (its reset value, little endian)
+0x0C5 = 0x00
+0x0C6 = 0xD0
+0x0C7 = 0x01
+0x0CA = 0x10                 # FB_STRIDE 0x00100000
+0x0CE = 0x10                 # ART_BASE 0x01100000
+0x0CF = 0x01
+0x0D0 = 0x80                 # ART_W 640
+0x0D1 = 0x02
+0x0D2 = 0xE0                 # ART_H 480
+0x0D3 = 0x01
+
+[handover]
+core = "Epoch Galaxy II"     # the manifest's name
+id = "egal2"                 # core.toml id
+path = "/Usb0/cores/egal2.cor"
+video = "1080p"

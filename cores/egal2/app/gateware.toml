@@ -1,0 +1,284 @@
+# TOML A of the Epoch Galaxy II core: the gateware's registers as capabilities. Hand-written from cores/egal2/REGISTERS.md and cores/egal2/rtl/trx/egal2_regs.v (same protocol as the Vectrex's
+# vectrex_regs.v), then proved against the RTL by tools/toml_a_list.py check egal2 (the core window: the cw_* ports of the instance in layer2_egal2.v; the host decodes 0x101A0000-0x101AFFFF to
+# them, so the app's register offset is the address minus 0x101A0000).
+# Not described: page 6 (0x101A6000-0x101A6FFF) is forwarded by egal2_regs to the host's pixel layer (px_we, px_re, px_rdata); the core's own code does not use it and the host's TOML A owns that
+# layer. Everything else in the window reads 0.
+# desc.toml is not packed (sdk.toml desc_record = false): the descriptor is in lib/egal2.cc.
+[io]
+iobase = 0x10000000
+u2p_io_base = 0x10100000
+
+[identity]
+id = "EGL2"
+block = "ident"
+
+# 000-00B: the ID "EGL2" (byte 0 first), the caps bytes and the build word (the host's USR_ACCESS)
+[[block]]
+name = "ident"
+module = "egal2_regs"
+owner = "base"
+address = 0x101A0000
+size = 0xC
+  [[block.property]]
+  name = "id"
+  offset = 0x0
+  width = 32
+  dir = "r"
+  [[block.property]]
+  name = "caps"
+  offset = 0x4
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "caps2"
+  offset = 0x5
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "build"
+  offset = 0x8
+  width = 32
+  dir = "r"
+
+# 010 IRQ_EN, 014 IRQ_CAUSE (write 1 clears): b7 page flip done, b6 video frame start, b5 a frame is complete in the frame buffer
+[[block]]
+name = "irq"
+module = "egal2_regs"
+owner = "base"
+address = 0x101A0010
+size = 0x5
+  [[block.property]]
+  name = "irq_en"
+  offset = 0x0
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "irq_cause"
+  offset = 0x4
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "frame"
+    shift = 5
+    bits = 1
+    [[block.property.field]]
+    name = "vsync"
+    shift = 6
+    bits = 1
+    [[block.property.field]]
+    name = "flip"
+    shift = 7
+    bits = 1
+
+# 020-027: the host's DDR2 calibration
+[[block]]
+name = "ddr_cal"
+module = "egal2_regs"
+owner = "base"
+address = 0x101A0020
+size = 0x8
+  [[block.property]]
+  name = "ddr_cal0"
+  offset = 0x0
+  width = 32
+  dir = "r"
+  [[block.property]]
+  name = "ddr_cal1"
+  offset = 0x4
+  width = 32
+  dir = "r"
+
+# 0A0-0A9: the machine. ctrl b0 holds the core in reset, b1 halts the MCU (Freeze; the picture keeps running), b2 ROM load (the window writes the MCU ROM); cfg b0 swap joysticks, b2:1 unlit segment style (reserved); wbadd is added to bits 15:8 of the bus address and wbhi is its upper byte (the ROM aperture: 0x01 = MCU ROM, 2 KB); status b0 in reset, b1 held, b2 ROM load; artctl b0 = the artwork in the DDR2 is valid (the frame writer draws only while it is set); frames = the frame counter
+[[block]]
+name = "eg_machine"
+module = "egal2_regs"
+owner = "core"
+address = 0x101A00A0
+size = 0xA
+  [[block.property]]
+  name = "ctrl"
+  offset = 0x0
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "reset_hold"
+    shift = 0
+    bits = 1
+    [[block.property.field]]
+    name = "halt"
+    shift = 1
+    bits = 1
+    [[block.property.field]]
+    name = "load"
+    shift = 2
+    bits = 1
+  [[block.property]]
+  name = "cfg"
+  offset = 0x1
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "swap"
+    shift = 0
+    bits = 1
+    [[block.property.field]]
+    name = "unlit"
+    shift = 1
+    bits = 2
+  [[block.property]]
+  name = "wbadd"
+  offset = 0x2
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "wbhi"
+  offset = 0x3
+  width = 8
+  dir = "rw"
+  [[block.property]]
+  name = "status"
+  offset = 0x4
+  width = 8
+  dir = "r"
+    [[block.property.field]]
+    name = "in_reset"
+    shift = 0
+    bits = 1
+    [[block.property.field]]
+    name = "held"
+    shift = 1
+    bits = 1
+    [[block.property.field]]
+    name = "load"
+    shift = 2
+    bits = 1
+  [[block.property]]
+  name = "artctl"
+  offset = 0x5
+  width = 8
+  dir = "rw"
+    [[block.property.field]]
+    name = "valid"
+    shift = 0
+    bits = 1
+  [[block.property]]
+  name = "frames"
+  offset = 0x8
+  width = 16
+  dir = "r"
+
+# 0B0-0B9: diagnostics, read only, 16 bit: grid / latch bits, segment bits, artwork read timeouts, frame requests skipped, speaker toggles
+[[block]]
+name = "eg_diag"
+module = "egal2_regs"
+owner = "core"
+address = 0x101A00B0
+size = 0xA
+  [[block.property]]
+  name = "grid"
+  offset = 0x0
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "seg"
+  offset = 0x2
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "art_timeouts"
+  offset = 0x4
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "req_skipped"
+  offset = 0x6
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "spk_toggles"
+  offset = 0x8
+  width = 16
+  dir = "r"
+
+# 0C0-0CB: the picture's frame buffers (ART_W x ART_H RGB565, row pitch ART_W * 2). fb_base and fb_stride have the reset values of base_r and stride_r in egal2_regs.v: four buffers one megabyte apart
+[[block]]
+name = "eg_video"
+module = "egal2_regs"
+owner = "core"
+address = 0x101A00C0
+size = 0xC
+  [[block.property]]
+  name = "fb_latest"
+  offset = 0x0
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "frame_seq"
+  offset = 0x1
+  width = 8
+  dir = "r"
+  [[block.property]]
+  name = "fb_overruns"
+  offset = 0x2
+  width = 16
+  dir = "r"
+  [[block.property]]
+  name = "fb_base"
+  offset = 0x4
+  width = 32
+  dir = "rw"
+    [[block.property.state]]
+    name = "reset"
+    value = 0x01D00000
+  [[block.property]]
+  name = "fb_stride"
+  offset = 0x8
+  width = 32
+  dir = "rw"
+    [[block.property.state]]
+    name = "reset"
+    value = 0x00100000
+
+# 0CC-0D3: the packed artwork in the DDR2 (one 16 bit word per pixel {mask, background RGB332}, row pitch art_w * 2) and its size. Reset values 0x01100000, 640 x 480; the app writes 480 x 640 for a rotated picture
+[[block]]
+name = "eg_art"
+module = "egal2_regs"
+owner = "core"
+address = 0x101A00CC
+size = 0x8
+  [[block.property]]
+  name = "art_base"
+  offset = 0x0
+  width = 32
+  dir = "rw"
+    [[block.property.state]]
+    name = "reset"
+    value = 0x01100000
+  [[block.property]]
+  name = "art_w"
+  offset = 0x4
+  width = 16
+  dir = "rw"
+  [[block.property]]
+  name = "art_h"
+  offset = 0x6
+  width = 16
+  dir = "rw"
+
+# 0F4-0F7: the USB pads of player 1 and 2 (the app's pad service writes 16 bits, low byte first; the high byte commits): b0 left, b1 right, b2 fire, b3 skill, b4 start
+[[block]]
+name = "eg_pads"
+module = "egal2_regs"
+owner = "core"
+address = 0x101A00F4
+size = 0x4
+  [[block.property]]
+  name = "pad1"
+  offset = 0x0
+  width = 16
+  dir = "rw"
+  [[block.property]]
+  name = "pad2"
+  offset = 0x2
+  width = 16
+  dir = "rw"
