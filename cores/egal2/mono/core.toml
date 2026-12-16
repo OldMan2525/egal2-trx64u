@@ -1,0 +1,12 @@
+id           = "egal2"
+name         = "Epoch Galaxy II"
+version      = "0.3.3"
+contract     = 2
+app          = "blueprint"     # the core's own app is linked from cores/egal2/app/sdk.toml (cores/egal2/app/lib/egal2.cc)
+delivery     = "cfw"           # a LARGE core: this file is the only descriptor, cores/egal2/mono/build_mono.tcl, lane large-egal2
+mono_env     = ["TRX_FEATURES=jtag"]   # the host features are the DFX build's (jtag on, UCI and UDP streams off)
+order        = 32              # smallest value above 31 not used by any core.toml of TRX64U-MultiCore v0.3.3 (0..24) or the Vectrex (31); Alex to set
+experimental = true            # community port of MiSTer-devel/EpochGalaxy2_MiSTer: never on a release set until Alex says so
+sources      = ["cores/egal2", ":(exclude)cores/egal2/sim"]
+layer2_extra = ["av_v60"]      # T259 P6: the standard (0 = 50 Hz, 1 = 60 Hz) of the A/V port's scan-out (mono/host/hdmi_out.v), driven by layer2_egal2.v
+roms         = ["boot.rom"]    # names only: never in the repository, the CI or a .cor; the 616,448 byte MiSTer EpochGalaxyII boot.rom from the stick

@@ -1,0 +1,194 @@
+--- a/rtl/ucom43.v
++++ b/rtl/ucom43.v
+@@ -1,8 +1,10 @@
++// egal2 TRX64U patch: clock enable `ce` on every clk process (tools/patch_ucom43.py)
+ /* verilator lint_off UNUSED */
+ /* verilator lint_off CASEINCOMPLETE */
+ 
+ module ucom43(
+   input clk,
++  input ce,      // egal2: clock enable (1 = upstream behaviour)
+   input reset,
+   input _INT,
+ 
+@@ -58,7 +60,7 @@
+   WRI = 2'b11; // write ram
+ 
+ reg [1:0] clk_cnt;
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   clk_cnt <= clk_cnt + 2'b1;
+ 
+ wire clk_mcu = clk_cnt == 2'b0;
+@@ -93,11 +95,11 @@
+   if (rom_init)
+     rom[rom_init_addr] <= rom_init_data;
+ 
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   rdat <= rom[pc];
+ 
+ // timer
+-always @(posedge clk) begin
++always @(posedge clk) if (ce) begin
+   if (clk_mcu) begin
+ 	  if (opc == 8'b0001_0100 && state == PRM) begin // stm cycle #2
+       pcount <= 6'b0;
+@@ -149,11 +151,11 @@
+ assign sel = waddr < 7'h79 ? 1'b0 : 1'b1;
+ assign daddr = waddr[6] == 1'b1 ? (waddr & 7'b1011111) : waddr;
+ 
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   mdat <= dp < 7'h79 ? ram[dp[6] == 1'b1 ? dp & 7'b1011111 : dp] : wr[dp[2:0]-1];
+ 
+ // write ram & registers
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (~we) begin
+     if (~sel) ram[daddr] <= din;
+     else wr[daddr[2:0]-1] <= din;
+@@ -234,7 +236,7 @@
+   endcase
+ 
+ // ram write address
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     if (state == FTC)
+       casez (rdat)
+@@ -250,7 +252,7 @@
+ 
+ 
+ // ram we
+-always @(posedge clk) begin
++always @(posedge clk) if (ce) begin
+   we <= 1'b1;
+   if (clk_mcu)
+     case (state)
+@@ -269,7 +271,7 @@
+ end
+ 
+ // ram din
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     if (state == FTC)
+       casez	(rdat)
+@@ -292,7 +294,7 @@
+       endcase
+ 
+ // dph
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     case (state)
+       PRM:
+@@ -308,7 +310,7 @@
+     endcase
+ 
+ // dpl
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     case (state)
+       PRM:
+@@ -327,7 +329,7 @@
+ 
+ 
+ // accumulator, carry & carry save
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     case (state)
+       FTC:
+@@ -364,7 +366,7 @@
+     endcase
+ 
+ // stack
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu) begin
+     case (state)
+       FTC:
+@@ -385,7 +387,7 @@
+   endcase
+ 
+ // ports
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     if (state == PRM && opc == 8'b0001_1110) // ocd
+      { o_ports[PORT_D], o_ports[PORT_C] } <= rdat;
+@@ -400,7 +402,7 @@
+      endcase
+ 
+ // FSM
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu) begin
+     state <= FTC;
+     case (state)
+@@ -451,7 +453,7 @@
+   end
+ 
+ // stack pointer
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu) begin
+     case (state)
+       PRM:
+@@ -479,12 +481,12 @@
+   end
+ 
+ // opc
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     if (state == FTC) opc <= rdat;
+ 
+ // ien
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu)
+     if (state == FTC)
+      case (rdat)
+@@ -493,7 +495,7 @@
+      endcase
+ 
+ // irq
+-always @(posedge clk) begin
++always @(posedge clk) if (ce) begin
+   if (_INT) irq <= 1'b1;
+   if (~_INT && ien && irq) irq <= 1'b0;
+   if (state == FTC && rdat == 8'b0000_0011) irq <= 1'b0;
+@@ -501,7 +503,7 @@
+ 
+ 
+ // pc
+-always @(posedge clk)
++always @(posedge clk) if (ce)
+   if (clk_mcu && ~reset) begin
+ 
+     pcc <= pcc + 8'd1;
+@@ -541,4 +543,18 @@
+ 
+   else if (reset) { pcf, pcc } <= 11'b0;
+ 
+-endmodule
+\ No newline at end of file
++
++// egal2: power-up state as on the FPGA (all flip-flops and RAMs start at 0).
++// Simulation only matters here; Vivado's default INIT is already 0.
++integer egal2_i;
++initial begin
++  clk_cnt = 0; pcf = 0; pcc = 0; dph = 0; dpl = 0; rdat = 0; c = 0; cs = 0;
++  acc = 0; state = 0; opc = 0; sp = 0; bcount = 0; pcount = 0; tm = 0;
++  irq = 0; ien = 0; mdat = 0; din = 0; waddr = 0; we = 1'b1;
++  for (egal2_i = 0; egal2_i < 9;  egal2_i = egal2_i + 1) o_ports[egal2_i] = 0;
++  for (egal2_i = 0; egal2_i < 3;  egal2_i = egal2_i + 1) stack[egal2_i] = 0;
++  for (egal2_i = 0; egal2_i < 7;  egal2_i = egal2_i + 1) wr[egal2_i] = 0;
++  for (egal2_i = 0; egal2_i < 96; egal2_i = egal2_i + 1) ram[egal2_i] = 0;
++end
++
++endmodule

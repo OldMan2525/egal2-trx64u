@@ -1,0 +1,29 @@
+# ROMs / BIOS / cartridges: never commit
+*.rom
+*.bin
+*.vec
+*.gam
+*.art
+*.zip
+*.img
+cores/egal2/roms/
+cores/egal2/sim/rom/
+# build outputs
+*.bit
+*.dcp
+*.cor
+*.cfw
+*.jou
+*.log
+*.rpt
+.Xil/
+build_*/
+dist/
+# simulation outputs
+cores/egal2/sim/out/
+cores/egal2/sim/out/*.vcd
+cores/egal2/sim/out/*.vvp
+cores/egal2/sim/out/*.png
+*.vcd
+*.vvp
+__pycache__/
