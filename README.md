@@ -5,7 +5,7 @@ being ported from [EpochGalaxy2_MiSTer](https://github.com/MiSTer-devel/EpochGal
 return to the menu).
 
 **Status: experimental, release 0.3.3.1 (2026-12-17).** The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
-an Xbox controller). Built against TRX64U-MultiCore v0.3.3; the `.cor` runs only on host 0.3.3.
+an Xbox controller). Built against TRX64U-MultiCore v0.3.3; host 0.3.3 or higher is recommended (earlier host versions are untested).
 
 ## Settings
 - **Rotate** is counted from upright: 0 (default) is the upright playfield; 90 / 180 / 270 turn it clockwise for other screens. A change takes effect at the next reset.
