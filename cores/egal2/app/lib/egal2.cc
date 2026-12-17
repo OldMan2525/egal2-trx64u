@@ -36,7 +36,7 @@ static const Setting settings[4] = {
     { "Video system",  vsys_names,   2, 0, WHEN_LIVE,  "egal2.set_system" },
     { "Joystick port", joy_names,    2, 0, WHEN_LIVE,  0, &b_joy },
     { "Pad map",       padmap_names, 2, 0, WHEN_LIVE,  "pad.set_map" },
-    { "Rotate",        rot_names,    4, 0, WHEN_RESET, "egal2.set_rotate" },
+    { "Rotate",        rot_names,    4, 3, WHEN_RESET, "egal2.set_rotate" },
 };
 
 // ---- the USB pads: bit n of the 16 bit register of each player = pad_names[n] (egal2_input: both pads drive the one player) ----------------------------------
@@ -65,7 +65,7 @@ static const char boot_sha256[] = "a727275d859cf73fa4060233566cac2b4a52f722fab1a
 
 #define ROWS_PER_BAND 8                         // source rows read at once when the picture is rotated by 90 / 270 degrees
 
-static int g_rot;                                // 0 None, 1 90, 2 180, 3 270 (the setting "Rotate", applied at a reset)
+static int g_rot = 3;                            // default 270 (upright); 0 None, 1 90, 2 180, 3 270 (the setting "Rotate", applied at a reset)
 static bool g_art_ok;                            // the artwork in the DDR2 is the one of g_art_fp, for the rotation g_art_rot
 static int g_art_rot;
 static uint32_t g_art_fp;

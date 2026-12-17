@@ -4,14 +4,13 @@ Epoch Galaxy II (Epoch, 1981 table-top VFD game, NEC uCOM-43 CPU) core for the C
 being ported from [EpochGalaxy2_MiSTer](https://github.com/MiSTer-devel/EpochGalaxy2_MiSTer). It is a **large core** (its own bitstream; power-cycle the C64U to
 return to the menu).
 
-**Status: experimental, first release 0.3.3.0 (2026-12-16).** The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
+**Status: experimental, release 0.3.3.1 (2026-12-17).** The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
 an Xbox controller). Built against TRX64U-MultiCore v0.3.3; the `.cor` runs only on host 0.3.3.
 
-## First release (0.3.3.0): settings to make
-- **Rotate: 270.** The default (None, 0 degrees) shows the playfield sideways. Set Rotate to 270 in the core's settings for the correct, upright
-  orientation (it takes effect at the next reset). 270 becomes the default in a later release.
-- **Scale: Fit.** With Rotate 270 the picture is 480 x 640, which fits a 1080-line screen only at 1x with Integer scaling (small);
-  Fit scales it to the full height.
+## Settings
+- **Rotate** defaults to 270 (upright). None / 90 / 180 are there for other screens; a change takes effect at the next reset.
+- **Scale: Fit** is recommended. The upright picture is 480 x 640, which fits a 1080-line screen only at 1x with Integer scaling (small);
+  Fit scales it to the full height. The host gives every frame-buffer core Integer by default, so set Fit once.
 - System Mode NTSC is recommended (the game itself keeps its own speed in every mode).
 
 ## Controls
@@ -24,7 +23,6 @@ an Xbox controller). Built against TRX64U-MultiCore v0.3.3; the `.cor` runs only
 
 ## Known issues
 - With the host's Analog output on, HDMI shows faint horizontal artifact lines (Analog off removes them).
-- No core logo yet (the pack step warns about `logo/icon.rgb565`).
 - Power-cycle the C64U to return to the menu (all large cores).
 
 ## ROM
