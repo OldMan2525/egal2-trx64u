@@ -85,7 +85,8 @@ module tb;
     check(bad_w == 0, "all DDR2 commands are plain reads or full writes");
     cw_read(17'h0A8, r0); check(r0 != 0, "FRAMES counter advanced");
     dbg_trx_sel = 1; dbg_addr = 24'h101000; #100; check(trx_j_rdata == 32'h324C4745 && trx_j_rvalid, "JTAG word 0 = EGL2");
-    check(av_v60 === 1'b0, "av_v60 = 0");
+    check(av_v60 === 1'b1, "av_v60 = 1 (VMODE reset NTSC)");
+    check(pix_y < 9'd263, "60 Hz idle raster (< 263 lines)");
     if (fails == 0) $display("PASS layer2_egal2 smoke"); else $display("FAIL layer2_egal2 smoke (%0d)", fails);
     $finish;
   end

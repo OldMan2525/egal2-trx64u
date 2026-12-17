@@ -8,10 +8,9 @@ return to the menu).
 an Xbox controller). Built against TRX64U-MultiCore v0.3.3; the `.cor` runs only on host 0.3.3.
 
 ## Settings
-- **Rotate** defaults to 270 (upright). None / 90 / 180 are there for other screens; a change takes effect at the next reset.
-- **Scale: Fit** is recommended. The upright picture is 480 x 640, which fits a 1080-line screen only at 1x with Integer scaling (small);
-  Fit scales it to the full height. The host gives every frame-buffer core Integer by default, so set Fit once.
-- System Mode NTSC is recommended (the game itself keeps its own speed in every mode).
+- **Rotate** is counted from upright: 0 (default) is the upright playfield; 90 / 180 / 270 turn it clockwise for other screens. A change takes effect at the next reset.
+- **Scale** is set to Fit once, the first time this version starts (the upright 480 x 640 picture is small at Integer 1x on 1080p). After that your own choice stays.
+- **Video system** NTSC (default) or PAL: the HDMI rate, the A/V port's standard (NTSC colour on a 1702) and the app menu's rate on the A/V port follow it.
 
 ## Controls
 | Game | C64 joystick (port 2; Joystick port setting) | C64 keys | USB pad (default map, remappable) |

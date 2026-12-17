@@ -20,6 +20,7 @@ module egal2_regs (
     output wire [7:0]  wbhi,
     output wire [7:0]  wbadd,
     output wire [7:0]  artctl,
+    output wire [7:0]  vmode,          // 0A6 b0: 60 Hz idle raster and A/V scan-out (the app's Video system); reset NTSC
     output wire [15:0] pad1, pad2,
     output wire [31:0] fb_base, fb_stride, art_base,
     output wire [15:0] art_w, art_h,
@@ -29,7 +30,7 @@ module egal2_regs (
     input  wire [15:0] fb_over,
     input  wire [15:0] dbg0, dbg1, dbg2, dbg3, dbg4    // 0B0-0B9 diagnostic words (read only)
 );
-    reg [7:0]  ctrl_r = 8'h00, cfg_r = 8'h00, wbhi_r = 8'h00, wbadd_r = 8'h00, artctl_r = 8'h00, irq_en = 8'h00, cause = 8'h00, q = 8'h00;
+    reg [7:0]  ctrl_r = 8'h00, cfg_r = 8'h00, wbhi_r = 8'h00, wbadd_r = 8'h00, artctl_r = 8'h00, vmode_r = 8'h01, irq_en = 8'h00, cause = 8'h00, q = 8'h00;
     reg [15:0] pad1_r = 16'h0000, pad2_r = 16'h0000;
     reg [7:0]  pad1_lo = 8'h00, pad2_lo = 8'h00;
     reg [31:0] base_r = 32'h01D00000, stride_r = 32'h00100000, abase_r = 32'h01100000;
@@ -46,7 +47,7 @@ module egal2_regs (
 
     assign px_we = (page == 4'h6 && !win) ? we : 1'b0;
     assign px_re = (page == 4'h6 && !win) ? re : 1'b0;
-    assign pad1 = pad1_r; assign pad2 = pad2_r; assign artctl = artctl_r;
+    assign pad1 = pad1_r; assign pad2 = pad2_r; assign artctl = artctl_r; assign vmode = vmode_r;
     assign ctrl = ctrl_r; assign cfg = cfg_r; assign wbhi = wbhi_r; assign wbadd = wbadd_r;
     assign fb_base = base_r; assign fb_stride = stride_r; assign art_base = abase_r; assign art_w = aw_r; assign art_h = ah_r;
     assign ack = ack_r;
@@ -76,6 +77,7 @@ module egal2_regs (
                 12'h0A2: wbadd_r <= wdata;
                 12'h0A3: wbhi_r <= wdata;
                 12'h0A5: artctl_r <= wdata;
+                12'h0A6: vmode_r <= wdata;
                 12'h0F4: pad1_lo <= wdata;
                 12'h0F5: pad1_r <= {wdata, pad1_lo};     // the high byte commits
                 12'h0F6: pad2_lo <= wdata;
@@ -109,7 +111,7 @@ module egal2_regs (
                 12'h010: q <= irq_en; 12'h014: q <= cause;
                 12'h020: q <= ddr_cal[7:0];   12'h021: q <= ddr_cal[15:8];  12'h022: q <= ddr_cal[23:16]; 12'h023: q <= ddr_cal[31:24];
                 12'h024: q <= ddr_cal[39:32]; 12'h025: q <= ddr_cal[47:40]; 12'h026: q <= ddr_cal[55:48]; 12'h027: q <= ddr_cal[63:56];
-                12'h0A0: q <= ctrl_r; 12'h0A1: q <= cfg_r; 12'h0A2: q <= wbadd_r; 12'h0A3: q <= wbhi_r; 12'h0A4: q <= s_q; 12'h0A5: q <= artctl_r;
+                12'h0A0: q <= ctrl_r; 12'h0A1: q <= cfg_r; 12'h0A2: q <= wbadd_r; 12'h0A3: q <= wbhi_r; 12'h0A4: q <= s_q; 12'h0A5: q <= artctl_r; 12'h0A6: q <= vmode_r;
                 12'h0F4: q <= pad1_r[7:0]; 12'h0F5: q <= pad1_r[15:8]; 12'h0F6: q <= pad2_r[7:0]; 12'h0F7: q <= pad2_r[15:8];
                 12'h0A8: q <= f_q[7:0]; 12'h0A9: q <= f_q[15:8];
                 12'h0B0: q <= d0_q[7:0]; 12'h0B1: q <= d0_q[15:8]; 12'h0B2: q <= d1_q[7:0]; 12'h0B3: q <= d1_q[15:8];

@@ -100,7 +100,7 @@ for f in files_of(paths):
         continue
     n += 1
     why = scan_bytes(data)
-    if len(data) in (616448, 2048):
+    if len(data) in (616448, 2048) and not f.endswith("/logo/icon.rgb565"):   # the 32x32 RGB565 core icon is 2048 bytes too
         why.append("file of exactly %d bytes (Epoch Galaxy II ROM size)" % len(data))
     if f.lower().endswith(".rom"):
         why.append("*.rom file")

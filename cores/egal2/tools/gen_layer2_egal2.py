@@ -31,7 +31,7 @@ HEAD = """// Epoch Galaxy II as a layer-2 module of the TRX64 Ultimate large-cor
 
 BODY = r"""
     // ---------------------------------------------------------------- the app's settings into sys_clk
-    wire [7:0]  ctrl, cfg, wbhi, wbadd, artctl;
+    wire [7:0]  ctrl, cfg, wbhi, wbadd, artctl, vmode;
     wire [15:0] pad1, pad2;
     wire [31:0] fb_base, fb_stride, art_base;
     wire [15:0] art_w, art_h;
@@ -84,23 +84,28 @@ BODY = r"""
     egal2_audio aud (.mclk(mclk), .sample_en(audio_sample_en), .spk(spk), .audio_l(audio_l), .audio_r(audio_r));
 
     // ---------------------------------------------------------------- the idle raster the host's scaler locks to (as vectrex_core.v / layer2_null.v)
-    // 504 dots of 4 sys_clk, 312 lines (50.12 Hz), colour 0, free running. A toggle at the start of each of its frames asks the frame writer for one picture.
-    reg [1:0] dph = 2'd0; reg [9:0] dx = 10'd0; reg [8:0] dy = 9'd0;
+    // Its rate follows VMODE b0 (the app's Video system), NOT vmode_sys: picture_set_system does not move vmode_sys, and the host's A/V port and menu overlay
+    // run 60 Hz only when this raster has fewer than 288 lines (recipe: rix-multicore-management notes/large-core-60hz-menu-recipe.md).
+    // 60 Hz: 501 dots of 4 sys_clk x 263 lines (59.82 Hz); 50 Hz: 504 x 312 (50.12 Hz). Colour 0, free running; a toggle at each frame start asks the frame writer for one picture.
+    (* ASYNC_REG = "TRUE" *) reg [1:0] v60_s = 2'b11;
+    always @(posedge sys_clk) v60_s <= {v60_s[0], vmode[0]};
+    wire       v60 = v60_s[1];
+    reg [1:0] dph = 2'd0; reg [9:0] dx = 10'd0; reg [9:0] dy = 10'd0;
     reg       frame_req_tgl = 1'b0;
     always @(posedge sys_clk) begin
         dph <= dph + 2'd1;
         if (dph == 2'd3) begin
-            if (dx >= 10'd503) begin
+            if (dx >= (v60 ? 10'd500 : 10'd503)) begin
                 dx <= 10'd0;
-                if (dy >= 9'd311) begin dy <= 9'd0; frame_req_tgl <= ~frame_req_tgl; end
-                else dy <= dy + 9'd1;
+                if (dy >= (v60 ? 10'd262 : 10'd311)) begin dy <= 10'd0; frame_req_tgl <= ~frame_req_tgl; end
+                else dy <= dy + 10'd1;
             end
             else dx <= dx + 10'd1;
         end
     end
     assign pix_color = 4'h0;
     assign pix_x = dx;
-    assign pix_y = dy;
+    assign pix_y = dy[8:0];
 
     // ---------------------------------------------------------------- the picture into the DDR2 frame buffer (ui_clk); the one DDR2 client
     wire        frame_tgl;
@@ -132,7 +137,7 @@ BODY = r"""
         .clk(cpu_clk), .we(cw_we), .re(cw_re), .addr(cw_addr), .wdata(cw_wdata), .rdata(cw_rdata), .ack(cw_ack), .irq(cw_irq),
         .build(usr_access), .ddr_cal(ddr_cal), .px_we(px_we), .px_re(px_re), .px_rdata(px_rdata),
         .ev_vsync(px_ev_vsync), .ev_flip(px_ev_flip), .ev_frame(ev_frame),
-        .ctrl(ctrl), .cfg(cfg), .wbhi(wbhi), .wbadd(wbadd), .artctl(artctl), .pad1(pad1), .pad2(pad2),
+        .ctrl(ctrl), .cfg(cfg), .wbhi(wbhi), .wbadd(wbadd), .artctl(artctl), .vmode(vmode), .pad1(pad1), .pad2(pad2),
         .fb_base(fb_base), .fb_stride(fb_stride), .art_base(art_base), .art_w(art_w), .art_h(art_h),
         .status(status), .frames(px_frames), .fb_latest(fb_latest), .fb_seq(fb_seq), .fb_over(fb_over),
         .dbg0({grid_dbg, seg[11:0]}), .dbg1(seg[27:12]), .dbg2(px_late), .dbg3(fb_over), .dbg4(spk_cnt)
@@ -219,7 +224,7 @@ BODY = r"""
     assign paddle_adj_o = 1'b0;
     assign paddle_dis_en = 1'b0;
     assign paddle_dis_o = 1'b0;
-    assign av_v60 = 1'b0;   // the idle raster is the 50 Hz one (504 x 312 dots of 4 sys_clk); the picture is drawn once per such frame
+    assign av_v60 = v60;    // the A/V port's scan-out standard follows the same 60 Hz bit (NTSC colour on a 1702)
     assign pp_data = 8'd0;
     assign pp_eof = 1'b0;
     assign pp_req = 1'b0;

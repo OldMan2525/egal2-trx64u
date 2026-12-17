@@ -18,6 +18,8 @@
 #define EGAL2_ST_HELD     DRV_eg_machine_status_held_MASK
 #define EGAL2_ARTCTL      EGAL2_OFS(DRV_eg_machine_artctl_ADDR)    // b0 the artwork in the DDR2 is valid: the frame writer draws only while it is set
 #define EGAL2_ARTCTL_VALID DRV_eg_machine_artctl_valid_MASK
+#define EGAL2_VMODE       EGAL2_OFS(DRV_eg_machine_vmode_ADDR)     // b0 60 Hz idle raster + A/V scan-out (written by the Video system op only; not reg_bind)
+#define EGAL2_VMODE_V60   DRV_eg_machine_vmode_v60_MASK
 #define EGAL2_FRAMES      EGAL2_OFS(DRV_eg_machine_frames_ADDR)
 #define EGAL2_PAD1        EGAL2_OFS(DRV_eg_pads_pad1_ADDR)         // 16 bit, low byte first, the high byte commits: b0 left, b1 right, b2 fire, b3 skill, b4 start
 #define EGAL2_PAD2        EGAL2_OFS(DRV_eg_pads_pad2_ADDR)

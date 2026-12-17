@@ -27,7 +27,7 @@
 // ---- settings --------------------------------------------------------------------------------------------------------------------------------------
 static const char *const joy_names[]    = { "Port 2", "Port 1" };            // CFG b0 swaps the C64 joystick ports: the machine's joystick is port 2 by default
 static const char *const padmap_names[] = { "Default", "Custom" };
-static const char *const rot_names[]    = { "None", "90", "180", "270" };    // clockwise, as upstream's video.v
+static const char *const rot_names[]    = { "0", "90", "180", "270" };      // clockwise from UPRIGHT (0.3.3.2): value v = artwork rotation (v + 3) & 3 of upstream's video.v
 // "Video system": as the Vectrex (cores/vectrex/app/lib/vectrex.cc) and the SNES: PAL (50 Hz) or NTSC (60 Hz) through picture_set_system only. The host starts a large core at PAL 50 Hz,
 // so without it the Picture list offers 50 Hz rows only. No C64_VIDEOFORMAT write: that would move sys_clk (mode_ctl) and with it the HDMI synthesizer's reference. Default NTSC.
 static const char *const vsys_names[]   = { "NTSC (60 Hz)", "PAL (50 Hz)" };
@@ -36,7 +36,7 @@ static const Setting settings[4] = {
     { "Video system",  vsys_names,   2, 0, WHEN_LIVE,  "egal2.set_system" },
     { "Joystick port", joy_names,    2, 0, WHEN_LIVE,  0, &b_joy },
     { "Pad map",       padmap_names, 2, 0, WHEN_LIVE,  "pad.set_map" },
-    { "Rotate",        rot_names,    4, 3, WHEN_RESET, "egal2.set_rotate" },
+    { "Rotate",        rot_names,    4, 0, WHEN_RESET, "egal2.set_rotate" },
 };
 
 // ---- the USB pads: bit n of the 16 bit register of each player = pad_names[n] (egal2_input: both pads drive the one player) ----------------------------------
@@ -286,10 +286,11 @@ static int load_boot(CoreCtx *c, char *msg, int msglen)
 static int op_set_system(CoreCtx *c, const OpArgs &a, OpOut &)
 {
     picture_set_system(c, a.i(0) == 1 ? VID_SYS_PAL50 : VID_SYS_NTSC60);   // as the Vectrex and the SNES: no C64_VIDEOFORMAT write, the System Mode (sys_clk) stays PAL
+    c->io->wr(EGAL2_VMODE, a.i(0) == 1 ? 0 : EGAL2_VMODE_V60);           // the idle raster and A/V scan-out follow it (60 Hz menu recipe); its own register, never reg_bind
     return OPE_OK;
 }
 // The rotation is written while the core is held (WHEN_RESET): the release hook packs the artwork for it and switches the picture.
-static int op_set_rotate(CoreCtx *, const OpArgs &a, OpOut &) { g_rot = a.i(0) & 3; return OPE_OK; }
+static int op_set_rotate(CoreCtx *, const OpArgs &a, OpOut &) { g_rot = (a.i(0) + 3) & 3; return OPE_OK; }   // menu 0 = upright = the artwork turned 270
 static const ArgSpec sys_arg[] = { ARG_INT("value", 0, 1) };
 static const ArgSpec rot_arg[] = { ARG_INT("value", 0, 3) };
 
@@ -317,6 +318,18 @@ static int egal2_release(CoreCtx *c, char *msg, int msglen)
         return 1;                                  // held (CTRL b0 stays set)
     }
     if (c->video) c->video->select_picture((g_rot & 1) ? 1 : 0);   // 480 x 640 for 90 / 270; the buffers are the same
+    // Scale: the base gives frame-buffer cores Integer, which shows the upright 480 x 640 picture at 1x on 1080p. Set Fit ONCE (the first start of a version
+    // that has this), then leave the person's choice alone. The flag is a settings extra; extras must start with "Pad " (settings.h T156).
+    if (c->settings && c->video) {
+        char v[8];
+        const int si = c->settings->find(SCALE_KEY);
+        if (si >= 0 && !c->settings->extra_get("Pad egal2 fit", v, sizeof(v))) {
+            c->settings->set(si, VID_SCALE_FIT);
+            c->video->set_scale_mode(VID_SCALE_FIT);
+            c->settings->extra_set("Pad egal2 fit", "1");
+            c->settings->save();
+        }
+    }
     c->io->wr(EGAL2_CTRL, 0);
     c->io->mode_reset(false);
     return 0;

@@ -162,6 +162,15 @@ size = 0xA
     shift = 0
     bits = 1
   [[block.property]]
+  name = "vmode"
+  offset = 0x6
+  width = 8
+  dir = "rw"   # reset 0x01 in egal2_regs.v (NTSC); written only by the Video system op
+    [[block.property.field]]
+    name = "v60"
+    shift = 0
+    bits = 1
+  [[block.property]]
   name = "frames"
   offset = 0x8
   width = 16
