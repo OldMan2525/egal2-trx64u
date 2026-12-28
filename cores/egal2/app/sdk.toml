@@ -9,10 +9,10 @@ desc_record = false
 # the symbol of the core's descriptor (the library egal2 below defines it); the core table of this app holds this core only
 desc = "egal2_desc"
 # TOML A: the core's own (gateware.toml, checked against the RTL by tools/toml_a_list.py) and the blocks of the host's TOML A that the shared drivers (hw.cc) name: the host's mode register
-# (cart_regs), the five ICAP blocks of the loader, the partition block and the host's master volume and tone (audio_master).
+# (cart_regs), the five ICAP blocks of the loader and the host's master volume and tone (audio_master).
 toml_a = "gateware.toml"
 base_toml_a = "host.toml"
-base_blocks = ["cart_regs", "icap_id", "icap_data", "icap_enable", "icap_count", "partition", "audio_master"]
+base_blocks = ["cart_regs", "icap_id", "icap_data", "icap_enable", "icap_count", "audio_master"]
 
 # The core's own code: its descriptor and hooks (init, release with the boot.rom stream: MCU ROM through the aperture, the packed and rotated artwork into the DDR2, both read back),
 # the register map and its copy of the default hotkey map. Its files are in cores/egal2/app/lib.

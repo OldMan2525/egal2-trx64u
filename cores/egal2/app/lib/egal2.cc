@@ -45,9 +45,7 @@ static const uint8_t pad_def[5] = { PAD_SRC_LEFT, PAD_SRC_RIGHT, PAD_D3_BOTTOM, 
 static const PadSpec pad_spec = { { EGAL2_PAD1, EGAL2_PAD2 }, 5, pad_names, pad_def };
 static const char *const caps[] = { "pad" };
 
-static const Task tasks[4] = {
-    { "Reset", "machine.cold_reset", 0, 0, true },
-    { "Reload ROMs", "machine.reload_roms", 0, 0, true },
+static const Task tasks[2] = {                       // Reset and Restart Core are rows of the base (SDK 0.9.0, T366)
     { "Map buttons, pad 1", "menu.pad_map_1", 0, 0, false, 0, 0, false, 0, "input" },
     { "Map buttons, pad 2", "menu.pad_map_2", 0, 0, false, 0, 0, false, 0, "input" },
 };
@@ -107,15 +105,16 @@ static CoreFile *open_boot(CoreCtx *c, char *where, int wherelen)
         CoreFile *f = c->fs->open(p, false);
         if (f) return f;
     }
-    for (const char *const *r = rom_roots; *r; r++) {
-        snprintf(dir, sizeof(dir), "%s/roms/%s", *r, c->desc->folder);
+    const char *const *rr = rom_roots_list();                       // since SDK 0.8: the mounted volumes, null-terminated, valid until the next call
+    for (int r = 0; rr[r]; r++) {
+        snprintf(dir, sizeof(dir), "%s/roms/%s", rr[r], c->desc->folder);
         snprintf(p, sizeof(p), "%s/boot.rom", dir);
         CoreFile *f = c->fs->open(p, false);
         if (f) {
             snprintf(where, wherelen, "%s", dir);
             return f;
         }
-        if (r == rom_roots) snprintf(where, wherelen, "%s", dir);   // the first root names the place in the message
+        if (r == 0) snprintf(where, wherelen, "%s", dir);   // the first root names the place in the message
     }
     return 0;
 }
@@ -354,7 +353,7 @@ const CoreDesc egal2_desc = {
     1,
     0, 0,                                      // roms: none (see the top of this file: boot.rom is 616,448 bytes, the base's ROM buffer 512 KiB); the release hook loads it
     settings, 4,
-    tasks, 4,
+    tasks, 2,
     0, 0,                                      // filetypes
     0, 0,                                      // media slots
     // 640 x 480 shown 2 x 2 (1280 x 960), centred on 1920 x 1080; the buffers are the core's reset values of FB_BASE / FB_STRIDE. The rotated picture is portrait_video.

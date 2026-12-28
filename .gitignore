@@ -27,3 +27,4 @@ cores/egal2/sim/out/*.png
 *.vcd
 *.vvp
 __pycache__/
+v0310_out/

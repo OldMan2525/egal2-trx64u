@@ -1,6 +1,6 @@
 # Notes for layer2_egal2.v (derived from layer2_vectrex.v / gen_layer2_vectrex.py)
 
-Same port list as layer2_vectrex.v (contract/layer2_ports.txt); egal2 core replaces vectrex_core. Clocks in brackets.
+Same port list as layer2_vectrex.v (tools/check_layer2_ports.py checks it); egal2 core replaces vectrex_core. Clocks in brackets.
 
 | Contract ports | Feed | Clock |
 |---|---|---|

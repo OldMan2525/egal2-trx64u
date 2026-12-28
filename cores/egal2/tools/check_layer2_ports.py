@@ -1,37 +1,36 @@
 #!/usr/bin/env python3
-"""Checks layer2_egal2.v against the host's layer-2 contract.
-  check_layer2_ports.py <contract/layer2_ports.txt> <layer2_egal2.v> [extra output port ...]
-1. every contract port exists with the same direction, signedness and width, no port is missing, the only additions are the layer2_extra ports (default av_v60);
+"""Checks layer2_egal2.v against the host's layer-2 contract: the port list of cores/vc20/layer2_vc20.v at MultiCore's tag v0.3.7 (contract/layer2_ports.txt is
+gone since 0.3.7, and 0.3.10 has no VC-20; the host copy that instantiates the module is of v0.3.7 too).
+  check_layer2_ports.py <TRX64U-MultiCore clone with the tag v0.3.7> <layer2_egal2.v> [extra output port ...]
+1. every contract port exists with the same direction, signedness and width, no port is missing, the only additions are the large core's extra ports (default av_v60);
 2. every output is driven exactly once: one continuous assign (whole signal) or one instance output connection (whole signal), no always/reg drivers
    (the JTAG word and similar are driven through a local wire/reg, which this checks as "assign out = x" being the single driver of out).
 Exit 0 = pass."""
-import re, sys
+import re, subprocess, sys
 
 def strip(s):
     s = re.sub(r"//[^\n]*", "", s)
     return re.sub(r"/\*.*?\*/", "", s, flags=re.S)
 
-def main():
-    contract, vfile = sys.argv[1], sys.argv[2]
-    extra = set(sys.argv[3:]) or {"av_v60"}
-    want = {}
-    for ln in open(contract):
-        if ln.startswith("#") or not ln.strip(): continue
-        f = ln.split()
-        if f[1] in ("signed", "unsigned"): d, sg, w, n = f[0], f[1], f[2], f[3]
-        else: d, sg, w, n = f[0], "", f[1], f[2]
-        want[n] = (d, sg, w)
-    src = strip(open(vfile).read())
-    m = re.search(r"\bmodule\s+layer2_egal2\s*(#\s*\((?:[^()]|\([^()]*\))*\)\s*)?\((.*?)\)\s*;(.*)\bendmodule", src, re.S)
-    if not m: sys.exit("FAIL: module layer2_egal2 not found")
-    hdr, body = m.group(2), m.group(3)
-    got = {}; order = []
-    for decl in hdr.split(","):
-        d = re.match(r"\s*(input|output)\s+(?:wire\s+)?(signed\s+)?(\[[^\]]+\]\s+)?(\w+)\s*$", decl)
+def ports(src, name):
+    m = re.search(r"\bmodule\s+" + name + r"\s*(#\s*\((?:[^()]|\([^()]*\))*\)\s*)?\((.*?)\)\s*;(.*)\bendmodule", src, re.S)
+    if not m: sys.exit("FAIL: module %s not found" % name)
+    got = {}
+    for decl in m.group(2).split(","):
+        d = re.match(r"\s*(input|output)\s+(?:wire\s+|reg\s+)?(signed\s+)?(\[[^\]]+\]\s+)?(\w+)\s*$", decl)
         if not d: sys.exit("FAIL: cannot parse port %r" % decl.strip())
         n = d.group(4)
         if n in got: sys.exit("FAIL: duplicate port " + n)
-        got[n] = (d.group(1), (d.group(2) or "").strip(), re.sub(r"\s+", "", d.group(3) or "[0:0]")); order.append(n)
+        got[n] = (d.group(1), (d.group(2) or "").strip(), re.sub(r"\s+", "", d.group(3) or "[0:0]"))
+    return got, m.group(3)
+
+def main():
+    tree, vfile = sys.argv[1], sys.argv[2]
+    extra = set(sys.argv[3:]) or {"av_v60"}
+    q = subprocess.run(["git", "-C", tree, "show", "v0.3.7:cores/vc20/layer2_vc20.v"], capture_output=True, text=True)
+    if q.returncode: sys.exit("FAIL: %s has no v0.3.7:cores/vc20/layer2_vc20.v (fetch the tag v0.3.7)" % tree)
+    want, _ = ports(strip(q.stdout), "layer2_vc20")
+    got, body = ports(strip(open(vfile).read()), "layer2_egal2")
     bad = 0
     for n, v in want.items():
         if n not in got: print("FAIL missing port", n); bad += 1

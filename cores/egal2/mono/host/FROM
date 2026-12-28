@@ -1,9 +1,11 @@
 Copy of the host files cores/egal2/mono/build_mono.tcl reads, made by cores/egal2/tools/gen_mono.py (overlay layout: the copy is regenerated from the
-fork's tree it is built in, so a host fix in that tree reaches this core by running the script again).
-It is a copy of cores/pet/mono/host/ of that tree (TRX64U-MultiCore v0.3.3) plus these edits:
+clone it is built in).
+It is a copy of cores/pet/mono/host/ of the tag v0.3.7 (TRX64U-MultiCore 0.3.8 has no PET) plus these edits:
+- bootrom_pkg.vhd: replaced by host/bootrom_core_pkg.vhd (blob 886c4cff07, the cores' boot ROM); the PET copy's fbd3547c is the host's fast-start ROM,
+  which hangs a core started with Core program = Flash (T320, MultiCore #392);
 - overlay.v: the two $readmemh paths point into this folder (mem/);
 - app_input.v, top.v, ultimate_sys.vhd: the T181 D2 hotkey mask (hk_mod_a, hk_mod_b, hk_mask, registers 0x60..0x6A, byte writes), as host/ has it. The PET copy lacks it.
-hdmi_out.v, av_rgb.v and pix_layer.v are the PET copy's, unchanged: the A/V port's standard comes from av_v60 (layer2_extra in mono/core.toml), driven by layer2_egal2.v.
+hdmi_out.v, av_rgb.v and pix_layer.v are the PET copy's, unchanged: the A/V port's standard comes from av_v60, driven by layer2_egal2.v.
 
 --- the PET copy's FROM ---
 Copy of the host files cores/pet/mono/build_mono.tcl reads, taken from host/ at commit aa45528c2 (branch t164, T164 hdmi_timing fix included).
