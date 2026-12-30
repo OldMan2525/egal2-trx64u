@@ -1,6 +1,6 @@
 # Provenance
 
-Every third-party or derived part of this repository: where it comes from, under which terms, what we changed. State: host release v0.3.10.
+Every third-party or derived part of this repository: where it comes from, under which terms, what we changed. State: host release v0.4.0.
 The per-core record is `cores/egal2/rtl/NOTICE`.
 
 ## 1. Upstream: MiSTer-devel/EpochGalaxy2_MiSTer
@@ -17,7 +17,7 @@ Not taken from upstream: the MiSTer framework (sys/, galaxy.sv), PLLs, SDRAM con
 
 ## 2. Copied or derived from TRX64U-MultiCore
 
-Copied from TRX64U-MultiCore (https://github.com/Jondalar/TRX64U-MultiCore, tags v0.3.3, v0.3.7 and v0.3.10) by Alex Damhuis, GPL-3.0-or-later.
+Copied from TRX64U-MultiCore (https://github.com/Jondalar/TRX64U-MultiCore, tags v0.3.3, v0.3.7, v0.3.10 and v0.4.0) by Alex Damhuis, GPL-3.0-or-later.
 
 | File here | Source in TRX64U-MultiCore | Change |
 |---|---|---|
@@ -25,7 +25,7 @@ Copied from TRX64U-MultiCore (https://github.com/Jondalar/TRX64U-MultiCore, tags
 | cores/egal2/mono/build_mono.tcl, build.sh, core.toml, avid_pins.xdc | cores/pet/mono/, as adapted for the Vectrex core (OldMan2525/vectrex-trx64u) | adapted to Epoch Galaxy II |
 | tools/check_no_roms.sh | tools/check_no_roms.sh | copied, plus refusal of `*.rom` and files of 616,448 or 2,048 bytes |
 
-Edits to Alex's shared files are not stored here as copies: `cores/egal2/tools/register_egal2.py` applies them to a v0.3.10 tree.
+Edits to Alex's shared files are not stored here as copies: `cores/egal2/tools/register_egal2.py` applies them to a v0.4.0 tree.
 
 ## 3. Written for this project
 

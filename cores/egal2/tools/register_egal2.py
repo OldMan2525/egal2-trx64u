@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Registers the Epoch Galaxy II core in a TRX64U-MultiCore 0.3.10 tree (tag v0.3.10, 2395b4d8).
+"""Registers the Epoch Galaxy II core in a TRX64U-MultiCore 0.4.0 tree (tag v0.4.0, bc311c3b).
 Run from the root of the tree the overlay was copied into:  python3 cores/egal2/tools/register_egal2.py
 Idempotent: every edit is skipped when its marker is already there, and must otherwise match its anchor exactly once (else the script stops
 naming the file and the anchor). Files are written only after every edit of the run has been computed (plan first, write second), so a stop
@@ -52,7 +52,7 @@ def need(path):
 
 
 if not os.path.isdir("coreapp/src") or not os.path.isfile("tools/check_core_id.py") or not os.path.isfile("tools/core_move.py"):
-    sys.exit("%s: run from the root of the TRX64U-MultiCore tree (0.3.10)" % ME)
+    sys.exit("%s: run from the root of the TRX64U-MultiCore tree (0.4.0)" % ME)
 with open("coreapp/version.toml", encoding="utf-8") as f:
     if 'base_api' not in f.read():
         sys.exit("%s: coreapp/version.toml has no base_api: this is not a 0.3.x tree" % ME)
