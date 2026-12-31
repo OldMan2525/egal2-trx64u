@@ -5,7 +5,7 @@ being ported from [EpochGalaxy2_MiSTer](https://github.com/MiSTer-devel/EpochGal
 return to the menu).
 
 **Status: experimental, core version 0.4.0 (host 0.4.0, SDK 0.10.0), runs on a C64 Ultimate (XC7A50T, 2026-12-30).** Each release has two files: `egal2.cor` for the XC7A50T
-(C64 Ultimate) and `egal2_100T.cor` for the XC7A100T, which has not been tested on hardware yet. The XC7A50T's bitstream is v0.3.10's. The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
+(C64 Ultimate) and `egal2_100T.cor` for the XC7A100T, which runs on real hardware too (2026-12-31). The XC7A50T's bitstream is v0.3.10's. The game plays on the C64U with sound, C64 joystick, keyboard and a USB pad (tested with
 an Xbox controller).
 
 ## Settings
